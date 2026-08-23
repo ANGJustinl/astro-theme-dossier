@@ -1,0 +1,104 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { sectorize } from '../../lib/sectors';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort(
+    (a, b) => a.data.date.getTime() - b.data.date.getTime(),
+  );
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      no: String(i + 1).padStart(3, '0'),
+      minutes: Math.max(1, Math.round(post.body.length / 400)),
+      prev: i > 0 ? { slug: posts[i - 1].id, title: posts[i - 1].data.title } : null,
+      next: i < posts.length - 1 ? { slug: posts[i + 1].id, title: posts[i + 1].data.title } : null,
+    },
+  }));
+}
+
+const { no, minutes, prev, next } = Astro.props;
+const all = await getCollection('blog');
+const post = all.find((p) => p.id === Astro.params.slug);
+if (!post) return Astro.redirect('/');
+const { Content, headings } = await render(post);
+const date = post.data.date.toISOString().slice(0, 10);
+const sector = sectorize(all.map((p) => ({ tags: p.data.tags }))).of(
+  post.data.tags[0] ?? '未分类',
+);
+const tocItems = headings.filter((h) => h.depth === 2);
+const slug = post.id;
+---
+
+<Base title={`${post.data.title} — 巨构档案馆`} description={post.data.description}>
+  <div class="progress" aria-hidden="true"></div>
+
+  {
+    tocItems.length > 0 && (
+      <aside class="toc" aria-label="目录">
+        <h3>INDEX 目录</h3>
+        {tocItems.map((h) => (
+          <a href={`#${h.slug}`}>{h.text}</a>
+        ))}
+      </aside>
+    )
+  }
+
+  <main class="scene">
+    <div class="sheet-wrap">
+      <article class="sheet" data-slug={slug}>
+        <header class="sheet-head">
+          <div class="org">
+            <span>巨构档案馆 MEGASTRUCT ARCHIVE</span>
+            <span>ARCHIVE FILE · {no}</span>
+          </div>
+        </header>
+        <h1 class="sheet-title">{post.data.title}</h1>
+        <dl class="file-meta">
+          <div><dt>NO.</dt><dd>{no}</dd></div>
+          <div><dt>SECTOR</dt><dd>{sector.code} · {post.data.tags[0] ?? '未分类'} {sector.en}</dd></div>
+          <div><dt>STATUS</dt><dd class="status">PUBLIC · 已公开</dd></div>
+          <div><dt>DATE</dt><dd>{date} · {minutes} MIN</dd></div>
+        </dl>
+        <div class="prose">
+          <Content />
+        </div>
+        <div class="sheet-stamp" aria-hidden="true">已归档</div>
+      </article>
+
+      <nav class="nav-sheets" aria-label="上/下篇">
+        {
+          prev ? (
+            <a class="nav-sheet prev" href={`/posts/${prev.slug}/`}>
+              <span class="dir">← PREV FILE</span>
+              <span class="t">{prev.title}</span>
+            </a>
+          ) : (
+            <span class="nav-sheet prev" style="opacity:.35" aria-hidden="true">
+              <span class="dir">← PREV FILE</span>
+              <span class="t">已是第一卷</span>
+            </span>
+          )
+        }
+        {
+          next ? (
+            <a class="nav-sheet next" href={`/posts/${next.slug}/`}>
+              <span class="dir">NEXT FILE →</span>
+              <span class="t">{next.title}</span>
+            </a>
+          ) : (
+            <span class="nav-sheet next" style="opacity:.35" aria-hidden="true">
+              <span class="dir">NEXT FILE →</span>
+              <span class="t">已是最新卷</span>
+            </span>
+          )
+        }
+      </nav>
+    </div>
+  </main>
+
+  <script>
+    import '../../scripts/post';
+  </script>
+</Base>

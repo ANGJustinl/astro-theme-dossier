@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { sectorize } from '../lib/sectors';
+
+const all = (await getCollection('blog')).sort(
+  (a, b) => a.data.date.getTime() - b.data.date.getTime(),
+);
+const { sectors } = sectorize(all.map((p) => ({ tags: p.data.tags })));
+const of = (tags: string[]) => {
+  const s = sectors.find((x) => x.tag === (tags[0] ?? '未分类'));
+  return s ?? { code: 'Z-99', en: 'MISC' };
+};
+
+const items = all
+  .map((post, i) => ({
+    post,
+    no: String(i + 1).padStart(3, '0'),
+    minutes: Math.max(1, Math.round(post.body.length / 400)),
+    sector: of(post.data.tags),
+  }))
+  .reverse(); // 最新在前
+---
+
+<Base title="巨构档案馆 — 案卷目录" active="index">
+  <main class="scene">
+    <div class="toolbar">
+      <input
+        type="search"
+        placeholder="检索案卷 — 标题 / 摘要 / 街区 / 编号 (按 / 聚焦)"
+        maxlength="30"
+        aria-label="检索案卷"
+      />
+      <span class="count" data-count></span>
+      <div class="chips" role="group" aria-label="街区筛选">
+        <button type="button" data-tag="" class="active"><b>ALL</b> 全部</button>
+        {
+          sectors.map((s) => (
+            <button type="button" data-tag={s.tag}>
+              <b>{s.code}</b> {s.tag}区
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="card-list">
+      {
+        items.map(({ post, no, minutes, sector }) => (
+          <a
+            class="card"
+            href={`/posts/${post.id}/`}
+            data-tags={post.data.tags.join(' ')}
+            data-sector={sector.code}
+            data-sector-tag={post.data.tags[0] ?? '未分类'}
+            data-no={no}
+            data-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')} ${sector.code} ${no}`.toLowerCase()}
+          >
+            <span class="c-no">FILE {no}</span>
+            <span class="c-main">
+              <span class="c-title">{post.data.title}</span>
+              <span class="c-desc">{post.data.description}</span>
+            </span>
+            <span class="c-meta">
+              <span class="c-date">{post.data.date.toISOString().slice(0, 10)}</span>
+              <span class="c-sector">
+                {sector.code} · {post.data.tags[0] ?? '未分类'}
+              </span>
+              <span class="c-min">{minutes} MIN READ</span>
+            </span>
+            <span class="c-stamp" aria-hidden="true">已调阅</span>
+          </a>
+        ))
+      }
+    </div>
+    <p class="empty-note" data-empty hidden>没有命中案卷 —— 换个关键词试试。</p>
+  </main>
+
+  <script>
+    import '../scripts/home';
+  </script>
+</Base>

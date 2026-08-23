@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="关于 — 巨构档案馆" active="about">
+  <main class="scene">
+    <div class="sheet-wrap">
+      <article class="sheet">
+        <header class="sheet-head">
+          <div class="org">
+            <span>巨构档案馆 MEGASTRUCT ARCHIVE</span>
+            <span>ABOUT</span>
+          </div>
+        </header>
+        <h1 class="sheet-title">关于本馆</h1>
+        <div class="prose">
+          <p>
+            巨构档案馆是一座纸上的档案馆:传统博客的骨架 —— 目录、检索、文章页 ——
+            但每一份档案都是一枚 CSS 3D 案卷容器,漂浮在红白黑三色印刷的天空里。
+          </p>
+          <h2>设计纪律</h2>
+          <ul>
+            <li>色彩:纸白 70% / 墨黑 25% / 海报红 5%(唯一的"事件色")</li>
+            <li>3D = 界面机制(深度/翻转/纸张),而不是需要飞行的空间</li>
+            <li>发现、筛选、快速阅读优先于任何视觉奇观</li>
+            <li>纯 CSS 3D,零 WebGL;无 JS 时目录与文章完整可用</li>
+          </ul>
+          <h2>键盘</h2>
+          <p><code>/</code> 聚焦检索 · <code>↑↓</code> 选卷 · <code>Enter</code> 开卷 · <code>Esc</code> 清空 · 文章内 <code>←→</code> 换篇</p>
+          <h2>前身</h2>
+          <p>
+            本主题由三维城市版演化而来,城市版(苏联粗野主义 WebGL 城市)封存于
+            <a href="https://github.com/ANGJustinl/astro-theme-megastruct" target="_blank" rel="noopener">astro-theme-megastruct</a>。
+          </p>
+        </div>
+      </article>
+    </div>
+  </main>
+</Base>

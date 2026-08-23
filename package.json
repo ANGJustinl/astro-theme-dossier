@@ -1,0 +1,20 @@
+{
+  "name": "astro-theme-dossier",
+  "version": "0.1.0",
+  "description": "巨构档案馆 · 案卷版 — 传统博客骨架 + CSS 3D 案卷容器 + 红白黑印刷背景(Astro 主题,零 WebGL)",
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ANGJustinl/astro-theme-dossier.git"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.12.0"
+  },
+  "keywords": ["astro", "astro-theme", "blog", "css-3d", "print", "archive"]
+}

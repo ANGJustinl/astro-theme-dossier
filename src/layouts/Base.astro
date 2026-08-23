@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+}
+
+const {
+  title,
+  description = '巨构档案馆 —— 案卷版:传统博客骨架 + CSS 3D 案卷容器 + 红白黑印刷背景。',
+  active = '',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@300;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- 印刷背景场景 -->
+    <div class="bg" aria-hidden="true">
+      <div class="bg-sky"></div>
+      <div class="bg-sun"></div>
+      <div class="bg-bar b1" style="--depth: 10"></div>
+      <div class="bg-bar b2" style="--depth: 6"></div>
+      <div class="bg-bar b3" style="--depth: 8"></div>
+      <div class="bg-horizon"></div>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="site-head">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">巨构档案馆<em>MEGASTRUCT ARCHIVE · DOSSIER</em></span>
+      </a>
+      <nav class="site-nav">
+        <a href="/" class={active === 'index' ? 'active' : ''}>案卷目录</a>
+        <a href="/about/" class={active === 'about' ? 'active' : ''}>关于</a>
+      </nav>
+    </header>
+
+    <slot />
+
+    <footer class="site-foot">纸上城市 · STATIC BUILD · 红白黑三色印刷 · CSS 3D</footer>
+
+    <script>
+      import '../scripts/bg';
+    </script>
+  </body>
+</html>
