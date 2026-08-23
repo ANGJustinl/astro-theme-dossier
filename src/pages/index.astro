@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { sectorize } from '../lib/sectors';
 
@@ -12,50 +12,41 @@ const of = (tags: string[]) => {
   return s ?? { code: 'Z-99', en: 'MISC' };
 };
 
-const items = all
-  .map((post, i) => ({
+const items = await Promise.all(
+  all.map(async (post, i) => ({
     post,
+    Content: (await render(post)).Content,
     no: String(i + 1).padStart(3, '0'),
     minutes: Math.max(1, Math.round(post.body.length / 400)),
     sector: of(post.data.tags),
-  }))
-  .reverse(); // 最新在前
+  })),
+);
+const byNewest = [...items].reverse();
+
+const machineData = items.map(({ post, no, minutes, sector }) => ({
+  slug: post.id,
+  no,
+  title: post.data.title,
+  description: post.data.description,
+  date: post.data.date.toISOString().slice(0, 10),
+  tags: post.data.tags,
+  minutes,
+  sector: sector.code,
+  sectorEn: sector.en,
+}));
+const json = JSON.stringify(machineData).replace(/</g, '\\u003c');
 ---
 
-<Base title="巨构档案馆 — 案卷目录" active="index">
-  <main class="scene">
-    <div class="toolbar">
-      <input
-        type="search"
-        placeholder="检索案卷 — 标题 / 摘要 / 街区 / 编号 (按 / 聚焦)"
-        maxlength="30"
-        aria-label="检索案卷"
-      />
-      <span class="count" data-count></span>
-      <div class="chips" role="group" aria-label="街区筛选">
-        <button type="button" data-tag="" class="active"><b>ALL</b> 全部</button>
-        {
-          sectors.map((s) => (
-            <button type="button" data-tag={s.tag}>
-              <b>{s.code}</b> {s.tag}区
-            </button>
-          ))
-        }
-      </div>
-    </div>
-
+<Base title="巨构档案馆 — 档案机关" active="index">
+  <!-- 平面底稿:爬虫 / 无 JS / 减少动态效果用户的页面本体 -->
+  <main class="scene seo-list">
+    <p class="seo-note noscript-note">
+      平面目录模式。启用 JavaScript 后将进入三维档案机关。
+    </p>
     <div class="card-list">
       {
-        items.map(({ post, no, minutes, sector }) => (
-          <a
-            class="card"
-            href={`/posts/${post.id}/`}
-            data-tags={post.data.tags.join(' ')}
-            data-sector={sector.code}
-            data-sector-tag={post.data.tags[0] ?? '未分类'}
-            data-no={no}
-            data-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')} ${sector.code} ${no}`.toLowerCase()}
-          >
+        byNewest.map(({ post, no, minutes, sector }) => (
+          <a class="card" href={`/posts/${post.id}/`}>
             <span class="c-no">FILE {no}</span>
             <span class="c-main">
               <span class="c-title">{post.data.title}</span>
@@ -63,20 +54,28 @@ const items = all
             </span>
             <span class="c-meta">
               <span class="c-date">{post.data.date.toISOString().slice(0, 10)}</span>
-              <span class="c-sector">
-                {sector.code} · {post.data.tags[0] ?? '未分类'}
-              </span>
+              <span class="c-sector">{sector.code} · {post.data.tags[0] ?? '未分类'}</span>
               <span class="c-min">{minutes} MIN READ</span>
             </span>
-            <span class="c-stamp" aria-hidden="true">已调阅</span>
           </a>
         ))
       }
     </div>
-    <p class="empty-note" data-empty hidden>没有命中案卷 —— 换个关键词试试。</p>
   </main>
 
+  <!-- 正文模板:机关文章纸读取后注入 -->
+  {
+    items.map(({ post, Content }) => (
+      <template class="post-body" data-slug={post.id}>
+        <Content />
+      </template>
+    ))
+  }
+
+  <div id="machine-root"></div>
+  <script is:inline type="application/json" id="machine-data" set:html={json}></script>
   <script>
-    import '../scripts/home';
+    import { bootMachine } from '../app/main';
+    bootMachine();
   </script>
 </Base>

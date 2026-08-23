@@ -14,7 +14,18 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^5.12.0"
+    "astro": "^5.12.0",
+    "three": "^0.185.1"
   },
-  "keywords": ["astro", "astro-theme", "blog", "css-3d", "print", "archive"]
+  "keywords": [
+    "astro",
+    "astro-theme",
+    "blog",
+    "css-3d",
+    "print",
+    "archive"
+  ],
+  "devDependencies": {
+    "@types/three": "^0.185.4"
+  }
 }
